@@ -1,4 +1,4 @@
-import { CircleAlert, Layers2, Pause, Sparkles, Star, WifiOff } from 'lucide-react'
+import { CircleAlert, Layers2, Pause, RefreshCw, Sparkles, WifiOff } from 'lucide-react'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Notice, Resources, Reward } from './components'
 import type { Action, Outcome, Snapshot } from './protocol'
@@ -58,8 +58,8 @@ function OutcomeDetails({ outcome }: { outcome?: Outcome }) {
   const mistake = outcome.kind === 'MISTAKE'
   return (
     <div className="outcome-details">
-      <p className={mistake ? 'outcome-loss life-loss' : 'outcome-loss star-loss'}>
-        {mistake ? '−1 Life' : '−1 Star'}
+      <p className={mistake ? 'outcome-loss life-loss' : 'outcome-loss sync-loss'}>
+        {mistake ? '−1 Life' : '−1 Sync Token'}
       </p>
       {mistake && <p>Played <strong>{outcome.playedCard}</strong>.</p>}
       {!!outcome.discarded?.length && (
@@ -115,8 +115,8 @@ function RoundOverlay({ snapshot: s, online, host, canContinue, error, onAction 
       title = 'Mistake'
       Icon = CircleAlert
     } else if (outcome?.kind === 'STAR_USED') {
-      title = 'Star used'
-      Icon = Star
+      title = 'Sync token used'
+      Icon = RefreshCw
     }
   }
   return (
@@ -142,7 +142,7 @@ function RoundOverlay({ snapshot: s, online, host, canContinue, error, onAction 
   )
 }
 
-function StarControl({ enabled, onUse }: { enabled: boolean; onUse: () => void }) {
+function SyncTokenControl({ enabled, onUse }: { enabled: boolean; onUse: () => void }) {
   const [open, setOpen] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -154,15 +154,15 @@ function StarControl({ enabled, onUse }: { enabled: boolean; onUse: () => void }
 
   return (
     <>
-      <button className="button secondary star-button" disabled={!enabled} onClick={() => setOpen(true)}>
-        <Star size={17} aria-hidden="true" />Use Star
+      <button className="button secondary sync-button" disabled={!enabled} onClick={() => setOpen(true)}>
+        <RefreshCw size={17} aria-hidden="true" />Use Sync Token
       </button>
       {open && (
-        <dialog ref={dialog} className="surface star-dialog" aria-labelledby="star-title" aria-describedby="star-description"
+        <dialog ref={dialog} className="surface sync-dialog" aria-labelledby="sync-title" aria-describedby="sync-description"
           onCancel={(event) => { event.preventDefault(); setOpen(false) }}>
-          <span className="dialog-star" aria-hidden="true"><Star size={25} /></span>
-          <h2 id="star-title">Use a star?</h2>
-          <p id="star-description">Confirm that everyone at the table agrees. Each player with cards will discard their lowest card.</p>
+          <span className="dialog-sync" aria-hidden="true"><RefreshCw size={25} /></span>
+          <h2 id="sync-title">Use a sync token?</h2>
+          <p id="sync-description">Confirm that everyone at the table agrees. Each player with cards will discard their lowest card.</p>
           <div className="row-buttons">
             <button className="button secondary" onClick={() => setOpen(false)}>Cancel</button>
             <button className="button primary" disabled={!enabled} onClick={() => { setOpen(false); onUse() }}>Confirm</button>
@@ -185,12 +185,12 @@ export function Gameplay({ snapshot: s, online, busy, error, onAction }: {
   const playing = s.state === 'PLAYING'
   const showOverlay = !online || !playing
   const everyoneConnected = s.players.every((player) => player.connected)
-  const mayUseStar = available && playing && s.stars > 0 && s.players.some((player) => player.cardCount > 0)
+  const mayUseSyncToken = available && playing && s.stars > 0 && s.players.some((player) => player.cardCount > 0)
   return (
     <>
       <div className="game-top">
         <h1>Level {s.level}<span> / {s.maxLevel}</span></h1>
-        <Resources lives={s.lives} stars={s.stars} />
+        <Resources lives={s.lives} syncTokens={s.stars} />
       </div>
       <Pile snapshot={s} />
       <ul className="table-players" aria-label="Other players">
@@ -209,7 +209,7 @@ export function Gameplay({ snapshot: s, online, busy, error, onAction }: {
       {!showOverlay && (
         <div className="row-buttons game-actions">
           {host && (
-            <StarControl key={`${s.gameId}:${s.phaseId}:${online}`} enabled={mayUseStar} onUse={() => onAction({ type: 'use_star' })} />
+            <SyncTokenControl key={`${s.gameId}:${s.phaseId}:${online}`} enabled={mayUseSyncToken} onUse={() => onAction({ type: 'use_star' })} />
           )}
           <button className="button secondary" disabled={!available} onClick={() => onAction({ type: 'request_refocus' })}>
             <Pause size={17} aria-hidden="true" />Pause
@@ -240,7 +240,7 @@ export function Result({ snapshot: s, online, busy, error, onAction, onLeave }: 
         <div className="result-icon" aria-hidden="true">{s.state === 'VICTORY' ? <Sparkles size={32} /> : <Layers2 size={31} />}</div>
         <h1 id="result-title">{title}</h1>
         <p className="result-levels"><strong>{s.completedLevels} / {s.maxLevel}</strong> levels completed</p>
-        <Resources lives={s.lives} stars={s.stars} />
+        <Resources lives={s.lives} syncTokens={s.stars} />
         <OutcomeDetails outcome={s.lastOutcome} />
         <Reward reward={s.lastOutcome?.reward} />
       </section>

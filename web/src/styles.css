@@ -16,7 +16,7 @@
   --card: #f5efe2;
   --ink: #252620;
   --life: #ffaaa1;
-  --star: #f0ca79;
+  --sync: #f0ca79;
   --serif: Georgia, 'Times New Roman', serif;
 }
 
@@ -205,7 +205,7 @@ button:not(.hand-card), input { touch-action: manipulation; }
 .resource strong { font-variant-numeric: tabular-nums; font-size: .9rem; line-height: 1; }
 .resource span { font-size: .72rem; color: var(--muted); }
 .lives, .life-reward { color: var(--life); }
-.stars, .star-reward { color: var(--star); }
+.sync-tokens, .sync-reward { color: var(--sync); }
 
 .pile {
   display: grid;
@@ -286,7 +286,7 @@ body:has(.round-dialog[open]) { overflow: hidden; }
 .outcome-details p { margin: 0; }
 .outcome-loss { font-size: 1.15rem; font-weight: 700; }
 .life-loss { color: var(--life); }
-.star-loss { color: var(--star); }
+.sync-loss { color: var(--sync); }
 .discarded-cards { display: flex; flex-wrap: wrap; gap: .3rem; margin: 0; padding: 0; list-style: none; }
 .discarded-cards li { min-width: 2rem; padding: .22rem .27rem; border-radius: .3rem; background: var(--card); color: var(--ink); text-align: center; font-variant-numeric: tabular-nums; }
 .reward { display: flex; align-items: center; justify-content: inherit; gap: .38rem; margin: .5rem 0 0; font-size: .9rem; }
@@ -315,9 +315,9 @@ body:has(.round-dialog[open]) { overflow: hidden; }
 .card-corner { position: absolute; top: .25rem; left: .32rem; font: 500 .68rem/1 system-ui, sans-serif; }
 .hand-hint, .hand-empty { margin-top: .64rem; }
 .game-actions { margin-top: -.08rem; }
-.star-button svg { color: var(--star); }
+.sync-button svg { color: var(--sync); }
 
-.star-dialog {
+.sync-dialog {
   position: fixed;
   inset: 0;
   margin: auto;
@@ -327,10 +327,10 @@ body:has(.round-dialog[open]) { overflow: hidden; }
   color: var(--text);
   box-shadow: 0 1rem 4rem #0008;
 }
-.star-dialog::backdrop { background: #08090ac9; }
-.dialog-star { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--star); background: #403726; border-radius: .6rem; }
-.star-dialog h2 { margin: .6rem 0 .42rem; font: 400 1.85rem/1.1 var(--serif); }
-.star-dialog p { margin: 0 0 1rem; color: var(--muted); line-height: 1.45; }
+.sync-dialog::backdrop { background: #08090ac9; }
+.dialog-sync { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; color: var(--sync); background: #403726; border-radius: .6rem; }
+.sync-dialog h2 { margin: .6rem 0 .42rem; font: 400 1.85rem/1.1 var(--serif); }
+.sync-dialog p { margin: 0 0 1rem; color: var(--muted); line-height: 1.45; }
 .result-panel { display: grid; justify-items: center; gap: .45rem; padding: 2rem .8rem 1.55rem; text-align: center; }
 .result-panel h1 { font-size: clamp(2.5rem, 10vw, 3.7rem); }
 .result-icon { padding: .8rem; border-radius: .8rem; color: var(--accent); background: #3d4230; margin-bottom: .55rem; }

@@ -1,6 +1,6 @@
 # Kontrak server
 
-[PRD](PRD.md) menetapkan perilaku produk. `GET /health` adalah endpoint health sejak M2.
+[PRD Quiet Deck](PRD.md) menetapkan perilaku produk. Label **Sync Token** di UI merujuk ke field `stars`, aksi `use_star`, outcome `STAR_USED`, reward `STAR`, dan error `NO_STARS` dalam kontrak. `GET /health` adalah endpoint health sejak M2.
 
 ## Batas engine dan room
 

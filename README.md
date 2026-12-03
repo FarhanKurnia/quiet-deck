@@ -1,42 +1,45 @@
-# Digital Card Companion
+# Quiet Deck
 
-Digitalisasi permainan kartu kooperatif untuk 2–8 pemain di lokasi yang sama. Aturan dan scope MVP mengikuti [PRD](docs/PRD.md).
+Quiet Deck adalah game kartu kooperatif independen untuk **2–8 orang yang bermain tatap muka**. Setiap pemain memakai browser di HP untuk melihat kartu pribadi dan tumpukan bersama. Pemain masuk dengan nickname dan kode room.
 
-## Status proyek
+## Cara bermain
 
-Frontend M3 memakai nama tampilan sementara **Quiet Deck** dan menyediakan Home, Lobby, Gameplay, serta Result untuk 2–8 pemain. Hand pertama kali muncul saat host menekan Start Round. Modal status menampilkan hasil Pause, Mistake, atau Star Used dari snapshot server. Setiap room menampung hingga delapan orang dan level maksimum untuk semua grup adalah 12. Backend menyediakan game engine, room privat, autentikasi sesi, dan WebSocket dengan heartbeat.
+1. Host memilih **Create Room** dan membagikan kode atau invite link. Setelah minimal dua pemain terhubung, host memilih **Start Game** untuk mengunci daftar pemain.
+2. Sepakati kesiapan di meja. Host menekan **Start Round**, lalu masing-masing pemain melihat kartunya sendiri.
+3. Mainkan kartu terkecil di tanganmu saat dirasa tepat. Setiap pemain bisa memilih **Pause**. Host bisa memakai **Use Sync Token** setelah semua setuju secara langsung.
+4. Tim menang setelah menyelesaikan level 12 dengan nyawa tersisa. Host bisa memilih **Play Again** dari layar hasil.
 
-- `server/internal/game` berisi aturan, transisi state, dan proyeksi state per pemain.
-- `server/internal/room` mengelola roster, sesi, deduplikasi, dan timer lifecycle.
-- `server/internal/transport` menyediakan HTTP dan WebSocket melalui Gin.
-- `web/src` berisi UI React, TypeScript, dan Tailwind serta client WebSocket. `web/e2e` berisi pengujian browser multi-client.
-- [Black-box test cases](docs/blackbox-test-cases.md) mencatat checklist lokal dan regresi house rules.
-- [Kontrak HTTP dan WebSocket](docs/protocol.md) mencatat format pesan dan lifecycle koneksi.
-- [Deployment](docs/deployment.md) memuat setup Vite, Docker Compose, image produksi, dan Render Free.
+Aturan lengkap dan kriteria penerimaan ada di [PRD](docs/PRD.md).
+
+Quiet Deck terinspirasi dari The Mind karya Wolfgang Warsch. Proyek ini dikembangkan secara independen dan tidak berafiliasi dengan pencipta atau penerbit The Mind. [Referensi permainan](https://www.nsv.de/wp-content/uploads/2024/04/TheMind_GB.pdf)
 
 ## Menjalankan lokal
 
-Gunakan Go 1.23+ dan Node.js 22.12+ atau 24+. Dari direktori proyek, jalankan backend dengan hot reload.
+Siapkan Go 1.23+ dan Node.js seri 22 mulai versi 22.12, atau Node.js 24+. Jalankan backend dari root repo.
 
 ```sh
 go run github.com/air-verse/air@v1.61.7 -c .air.toml
 ```
 
-Dari terminal lain, pasang dependensi frontend dan jalankan Vite.
+Di terminal lain, jalankan frontend.
 
 ```sh
 npm --prefix web ci
 npm --prefix web run dev
 ```
 
-Buka `http://127.0.0.1:5173`. Alternatifnya, jalankan `docker compose up --build`. Untuk akses smartphone lewat LAN, atur `PUBLIC_ORIGIN` ke URL Vite yang dipakai semua pemain, misalnya `http://192.168.1.20:5173`. [Instruksi LAN dan Compose](docs/deployment.md#local-development)
+Buka `http://127.0.0.1:5173`. Jika memakai Docker, jalankan `docker compose up --build` dari root repo.
 
-- `PUBLIC_ORIGIN` menentukan origin browser yang diterima. Default development adalah `http://127.0.0.1:5173`. Gunakan origin LAN lengkap ketika browser mengakses layanan lewat alamat lain.
-- Go bind ke `0.0.0.0` pada `PORT` atau fallback `8080`. Vite menggunakan `API_PROXY_TARGET` untuk meneruskan `/api`, `/ws`, dan `/health`. Atur keduanya jika port backend diubah.
-- `APP_ENV=production` mengaktifkan cookie `Secure` dan mewajibkan `PUBLIC_ORIGIN` HTTPS.
-- `ROOM_IDLE_TTL` mengatur expiry lobby atau terminal dalam format durasi Go, misalnya `30m`, yang juga merupakan default.
+Untuk bermain dari beberapa HP, sambungkan perangkat ke Wi-Fi yang sama. Setel `PUBLIC_ORIGIN` pada backend atau Compose ke URL LAN komputer, misalnya `http://192.168.1.20:5173`. Gunakan URL itu di semua perangkat. [Panduan LAN dan Docker Compose](docs/deployment.md#local-development)
 
-## Verifikasi
+## Deployment
+
+Image produksi menjalankan satu proses Go. Gin melayani frontend React, REST API, WebSocket, dan `GET /health` pada listener yang sama. Backend memakai `PORT` dari environment, dengan fallback `8080`. Room dan sesi disimpan di memori dan akan hilang saat proses server berhenti atau diganti.
+
+- **Railway** · Hubungkan repo GitHub, pilih branch `main`, lalu buat domain di **Public Networking**. Setel `PUBLIC_ORIGIN` ke URL HTTPS domain yang dibuat, tanpa garis miring di akhir, dan gunakan `/health` sebagai health check. [Dockerfile di Railway](https://docs.railway.com/builds/dockerfiles) · [Domain Railway](https://docs.railway.com/networking/domains/working-with-domains)
+- **Render** · Gunakan Blueprint `render.yaml` atau buat Docker Web Service secara manual. Image memakai `RENDER_EXTERNAL_URL` jika `PUBLIC_ORIGIN` kosong. [Panduan image produksi dan Render](docs/deployment.md#production-image)
+
+## Pengujian
 
 ```sh
 go test -race -cover ./server/...
@@ -47,4 +50,19 @@ npm --prefix web test
 npm --prefix web run build
 ```
 
-Untuk E2E dari `web/`, jalankan `npx playwright install chromium webkit`, lalu `npm run test:e2e`. Playwright menjalankan dua server lokal sementara dan memakai browser context terpisah untuk tiap pemain. Uji meliputi grup berisi 2, 3, 4, 5, dan 8 pemain, mistake, star, refocus, reconnect, Play Again, dan layout 12 kartu. Build frontend menghasilkan `web/dist/`. Image produksi menyajikan build ini lewat Gin pada port yang sama dengan REST dan WebSocket.
+Untuk pengujian browser multi-pemain, jalankan dari root repo setelah memasang dependensi frontend.
+
+```sh
+cd web
+npx playwright install chromium webkit
+npm run test:e2e
+```
+
+GitHub Actions membangun dan menguji image produksi pada push ke `main`.
+
+## Dokumentasi
+
+- [Kontrak HTTP dan WebSocket](docs/protocol.md)
+- [Checklist black-box dan playtest](docs/blackbox-test-cases.md)
+- [Riwayat perubahan](CHANGELOG.md)
+- [Lisensi MIT](LICENSE)

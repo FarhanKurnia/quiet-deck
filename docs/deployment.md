@@ -37,10 +37,10 @@ Multi-stage `Dockerfile` menggunakan satu tahap untuk memasang dependensi fronte
 Workflow Production image membangun dan menjalankan image pada push ke `main`. Jalankan smoke test yang sama secara lokal dari direktori proyek. Gunakan konfigurasi development untuk smoke test HTTP lokal dan konfigurasi produksi untuk verifikasi WSS serta cookie di Render.
 
 ```sh
-docker build -t digital-card-companion .
+docker build -t quiet-deck .
 docker run --rm -p 127.0.0.1:8080:8080 \
   -e APP_ENV=development -e PUBLIC_ORIGIN=http://127.0.0.1:8080 \
-  digital-card-companion
+  quiet-deck
 ```
 
 Dari terminal kedua, jalankan `curl -i http://127.0.0.1:8080/health`. Ulangi dengan `-e PORT=9090`, port mapping `127.0.0.1:9090:9090`, dan origin berport 9090 untuk memverifikasi override. Uji juga render halaman, reload invite link, respons API, serta WebSocket upgrade pada origin yang sama.

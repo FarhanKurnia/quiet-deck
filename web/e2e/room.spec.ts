@@ -48,7 +48,7 @@ async function playHigher(a: Page, b: Page) {
   return { lower: Math.min(aCard, bCard), higher: Math.max(aCard, bCard) }
 }
 
-test('two players pause, reconnect, use a star, lose, and play again', async ({ browser }) => {
+test('two players pause, reconnect, use a sync token, lose, and play again', async ({ browser }) => {
   const a = await newPlayer(browser, 375)
   const b = await newPlayer(browser, 320)
   try {
@@ -59,7 +59,7 @@ test('two players pause, reconnect, use a star, lose, and play again', async ({ 
     const bCard = (await playButton(b).getAttribute('data-card'))!
     expect(aCard).not.toBe(bCard)
     await expect(cardList(a).locator(`[data-card="${bCard}"]`)).toHaveCount(0)
-    await expect(b.getByRole('button', { name: 'Use Star' })).toHaveCount(0)
+    await expect(b.getByRole('button', { name: 'Use Sync Token' })).toHaveCount(0)
 
     await b.getByRole('button', { name: 'Pause', exact: true }).click()
     await expect(a.getByRole('dialog', { name: 'Paused' })).toBeVisible()
@@ -90,16 +90,16 @@ test('two players pause, reconnect, use a star, lose, and play again', async ({ 
     await a.getByRole('button', { name: 'Start Round' }).click()
     await expect(playButton(b)).toBeEnabled()
 
-    await a.getByRole('button', { name: 'Use Star' }).click()
-    await expect(a.getByRole('dialog', { name: 'Use a star?' })).toBeVisible()
+    await a.getByRole('button', { name: 'Use Sync Token' }).click()
+    await expect(a.getByRole('dialog', { name: 'Use a sync token?' })).toBeVisible()
     await a.getByRole('button', { name: 'Cancel' }).click()
     await expect(playButton(a)).toBeEnabled()
     await expect(cardList(a).getByRole('listitem')).toHaveCount(2)
-    await a.getByRole('button', { name: 'Use Star' }).click()
+    await a.getByRole('button', { name: 'Use Sync Token' }).click()
     await a.getByRole('button', { name: 'Confirm' }).click()
-    const star = b.getByRole('dialog', { name: 'Star used' })
-    await expect(star).toContainText('−1 Star')
-    await expect(star.getByRole('listitem')).toHaveCount(2)
+    const tokenOverlay = b.getByRole('dialog', { name: 'Sync token used' })
+    await expect(tokenOverlay).toContainText('−1 Sync Token')
+    await expect(tokenOverlay.getByRole('listitem')).toHaveCount(2)
     await expect(a.locator('[data-card]')).toHaveCount(1)
     await expect(b.locator('[data-card]')).toHaveCount(1)
     await expect(pile(b)).toContainText('Empty')
@@ -119,7 +119,7 @@ test('two players pause, reconnect, use a star, lose, and play again', async ({ 
 })
 
 for (const count of [3, 4, 5, 8]) {
-  test(`${count} players see the same pile and advance after a star`, async ({ browser }) => {
+  test(`${count} players see the same pile and advance after a sync token`, async ({ browser }) => {
     const pages = await Promise.all(Array.from({ length: count }, () => newPlayer(browser, 320)))
     try {
       const [host, ...others] = pages
@@ -144,7 +144,7 @@ for (const count of [3, 4, 5, 8]) {
         await expect(pile(page)).toContainText(String(lowest.card))
         await expect(pile(page)).toContainText('1 card played')
       }))
-      await host.getByRole('button', { name: 'Use Star' }).click()
+      await host.getByRole('button', { name: 'Use Sync Token' }).click()
       await host.getByRole('button', { name: 'Confirm' }).click()
       await Promise.all(pages.map(async (page) => {
         await expect(page.getByRole('dialog', { name: 'Get ready' })).toBeVisible()

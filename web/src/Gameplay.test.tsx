@@ -42,5 +42,5 @@ it('shows public mistake details and keeps the existing pile visible during conn
   expect(within(dialog).getByRole('list', { name: 'Discarded cards' })).toHaveTextContent('89')
   expect(within(screen.getByRole('region', { name: 'Shared pile' })).getByText('12')).toBeVisible()
   expect(screen.getByRole('button', { name: 'Play 34' })).toBeDisabled()
-  expect(screen.queryByRole('button', { name: 'Use Star' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Use Sync Token' })).not.toBeInTheDocument()
 })

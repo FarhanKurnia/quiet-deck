@@ -1,4 +1,4 @@
-import { CircleAlert, Heart, Star, Wifi, WifiOff } from 'lucide-react'
+import { CircleAlert, Heart, RefreshCw, Wifi, WifiOff } from 'lucide-react'
 import type { ReactNode } from 'react'
 import type { Outcome } from './protocol'
 
@@ -30,11 +30,11 @@ export function Notice({ message }: { message: string }) {
   return <p className="notice" role="alert"><CircleAlert size={18} aria-hidden="true" />{message}</p>
 }
 
-export function Resources({ lives, stars }: { lives: number; stars: number }) {
+export function Resources({ lives, syncTokens }: { lives: number; syncTokens: number }) {
   return (
     <div className="resources">
       <div className="resource lives"><Heart size={17} aria-hidden="true" fill="currentColor" /> <strong>{lives}</strong> <span>Lives</span></div>
-      <div className="resource stars"><Star size={17} aria-hidden="true" fill="currentColor" /> <strong>{stars}</strong> <span>Stars</span></div>
+      <div className="resource sync-tokens"><RefreshCw size={17} aria-hidden="true" /> <strong>{syncTokens}</strong> <span>Sync Tokens</span></div>
     </div>
   )
 }
@@ -42,12 +42,12 @@ export function Resources({ lives, stars }: { lives: number; stars: number }) {
 export function Reward({ reward }: { reward?: Outcome['reward'] }) {
   if (!reward) return null
   const isLife = reward.kind === 'LIFE'
-  const label = isLife ? 'life' : 'star'
-  const Icon = isLife ? Heart : Star
+  const label = isLife ? 'life' : 'sync token'
+  const Icon = isLife ? Heart : RefreshCw
   return (
-    <p className={`reward ${isLife ? 'life-reward' : 'star-reward'}`}>
+    <p className={`reward ${isLife ? 'life-reward' : 'sync-reward'}`}>
       <Icon size={16} aria-hidden="true" />
-      {reward.added ? `+${reward.added} ${label}` : isLife ? 'Lives already at maximum' : 'Stars already at maximum'}
+      {reward.added ? `+${reward.added} ${label}` : isLife ? 'Lives already at maximum' : 'Sync tokens already at maximum'}
     </p>
   )
 }

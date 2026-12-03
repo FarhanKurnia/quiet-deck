@@ -130,26 +130,26 @@ func TestPlayValidationAndRefocus(t *testing.T) {
 }
 
 func TestMistakeDiscardsAllLowerCardsForOneLife(t *testing.T) {
-	g := gameWithDeck(t, 3, 34, 75, 26, 90, 30, 60)
+	g := gameWithDeck(t, 3, 46, 82, 17, 95, 38, 57)
 	clearLevel(t, g)
 	requireError(t, g.Advance(g.phaseID), nil)
 	requireError(t, g.Apply(command(g, "a", StartRound, 0)), nil)
 	star := command(g, "a", UseStar, 0)
-	requireError(t, g.Apply(command(g, "a", PlayCard, 34)), nil)
+	requireError(t, g.Apply(command(g, "a", PlayCard, 46)), nil)
 	reject(t, g, star, ErrStalePhase)
 	view := viewFor(t, g, "a")
-	if view.State != Paused || view.Lives != 2 || view.Stars != 1 || view.PileTop != 34 || view.PileCount != 1 ||
-		view.LastOutcome.Kind != Mistake || view.LastOutcome.PlayedCard != 34 ||
-		!slices.Equal(view.LastOutcome.Discarded, []int{26, 30}) {
+	if view.State != Paused || view.Lives != 2 || view.Stars != 1 || view.PileTop != 46 || view.PileCount != 1 ||
+		view.LastOutcome.Kind != Mistake || view.LastOutcome.PlayedCard != 46 ||
+		!slices.Equal(view.LastOutcome.Discarded, []int{17, 38}) {
 		t.Fatalf("mistake view = %+v", view)
 	}
-	for id, want := range map[string][]int{"a": {75}, "b": {90}, "c": {60}} {
+	for id, want := range map[string][]int{"a": {82}, "b": {95}, "c": {57}} {
 		if hand := viewFor(t, g, id).OwnHand; !slices.Equal(hand, want) {
 			t.Fatalf("hand %s = %v, want %v", id, hand, want)
 		}
 	}
 	requireError(t, g.Apply(command(g, "a", ResumeRound, 0)), nil)
-	requireError(t, g.Apply(command(g, "c", PlayCard, 60)), nil)
+	requireError(t, g.Apply(command(g, "c", PlayCard, 57)), nil)
 }
 
 func TestMistakeOnLastCardPrioritizesZeroLife(t *testing.T) {

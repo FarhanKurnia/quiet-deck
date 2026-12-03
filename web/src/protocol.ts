@@ -92,7 +92,7 @@ const errors: Record<string, string> = {
   INVALID_STATE: 'That action is unavailable right now.',
   STALE_PHASE: 'The round has changed. Try again when ready.',
   INVALID_CARD: 'You can only play your lowest card.',
-  NO_STARS: 'There are no stars left.',
+  NO_STARS: 'There are no sync tokens left.',
   PLAYER_DISCONNECTED: 'Wait until everyone is connected.',
   RATE_LIMITED: 'Too many requests. Try again in a moment.',
 }
