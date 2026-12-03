@@ -1,0 +1,35 @@
+services:
+  server:
+    image: golang:1.25-bookworm
+    working_dir: /workspace
+    command: ["go", "run", "github.com/air-verse/air@v1.61.7", "-c", ".air.toml"]
+    environment:
+      APP_ENV: development
+      PORT: "8080"
+      PUBLIC_ORIGIN: "${PUBLIC_ORIGIN:-http://127.0.0.1:5173}"
+    volumes:
+      - .:/workspace
+      - go_modules:/go/pkg/mod
+      - go_build:/root/.cache/go-build
+      - air_build:/workspace/.air
+
+  web:
+    image: node:24-bookworm-slim
+    working_dir: /workspace/web
+    command: ["sh", "-c", "npm ci && npm run dev"]
+    environment:
+      API_PROXY_TARGET: http://server:8080
+      DEV_USE_POLLING: "1"
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./web:/workspace/web
+      - node_modules:/workspace/web/node_modules
+    depends_on:
+      - server
+
+volumes:
+  go_modules:
+  go_build:
+  air_build:
+  node_modules:

@@ -1,0 +1,14 @@
+root = "."
+tmp_dir = ".air"
+
+[build]
+cmd = "go build -o ./.air/server ./server/cmd/server"
+bin = "./.air/server"
+include_ext = ["go", "mod", "sum"]
+exclude_dir = [".air", ".git", "web"]
+exclude_regex = ['_test\.go$']
+delay = 350
+poll = true
+poll_interval = 500
+send_interrupt = true
+kill_delay = "2s"

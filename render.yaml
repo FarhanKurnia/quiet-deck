@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: quiet-deck
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: off

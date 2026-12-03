@@ -1,0 +1,42 @@
+name: Production image
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build image
+        run: docker build --tag quiet-deck:ci .
+      - name: Smoke-test default and configured ports
+        shell: bash
+        run: |
+          check() {
+            local port="$1"
+            shift
+            local origin="http://127.0.0.1:${port}"
+            docker run --detach --name quiet-deck-smoke --publish "127.0.0.1:${port}:${port}" \
+              --env APP_ENV=development --env "PUBLIC_ORIGIN=${origin}" "$@" quiet-deck:ci
+            curl --fail --silent --show-error --retry 10 --retry-connrefused "${origin}/health"
+            html="$(curl --fail --silent --show-error "${origin}/room/ABCDEF")"
+            grep -q '<title>Quiet Deck</title>' <<< "$html"
+            asset="$(grep -oE 'src="/assets/[^"]+\.js"' <<< "$html" | cut -d '"' -f 2)"
+            curl --fail --silent --show-error --output /dev/null "${origin}${asset}"
+            curl --fail --silent --show-error --output /dev/null \
+              --header "Origin: ${origin}" --header 'Content-Type: application/json' \
+              --data '{"nickname":"Smoke Host"}' "${origin}/api/rooms"
+            docker rm --force quiet-deck-smoke
+          }
+          trap 'docker logs quiet-deck-smoke 2>/dev/null || true; docker rm --force quiet-deck-smoke 2>/dev/null || true' EXIT
+          check 8080
+          check 9090 --env PORT=9090
