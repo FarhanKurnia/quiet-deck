@@ -2,6 +2,8 @@
 
 Quiet Deck adalah game kartu kooperatif independen untuk **2–8 orang yang bermain tatap muka**. Setiap pemain memakai browser di HP untuk melihat kartu pribadi dan tumpukan bersama. Pemain masuk dengan nickname dan kode room.
 
+![Halaman awal Quiet Deck dengan pilihan Create Room dan Join Room](docs/image.png)
+
 ## Cara bermain
 
 1. Host memilih **Create Room** dan membagikan kode atau invite link. Setelah minimal dua pemain terhubung, host memilih **Start Game** untuk mengunci daftar pemain.
